@@ -1,0 +1,16 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KHAI</title>
+<body style="font-family:sans-serif;text-align:center;padding:48px 20px">
+<h2>KHAI Ultimate</h2><p id="m">جارٍ التحميل…</p>
+<button id="b" hidden style="font-size:18px;padding:14px 24px">المتابعة مع Google</button>
+<p><a id="a" hidden style="font-size:20px">العودة إلى التطبيق</a></p>
+<script type="module">
+import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import{getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+const auth=getAuth(initializeApp({apiKey:"AIzaSyAMpiYns8vPpmNQ_Z9qm3ltMC5EwYCNsrg",authDomain:"khai-3dfb6.firebaseapp.com",projectId:"khai-3dfb6",appId:"1:584194103474:web:76c6d780a1c60a8c2191ab"}));
+const state=new URLSearchParams(location.search).get('s')||'',provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
+const fail=e=>{m.textContent=e.code==='auth/unauthorized-domain'?'هذا النطاق غير مصرح به في Firebase':e.code==='auth/operation-not-allowed'?'فعّل مزود Google في Firebase':e.code==='auth/network-request-failed'?'تحقق من الإنترنت':'تعذّر تسجيل الدخول: '+e.code};
+b.onclick=()=>signInWithPopup(auth,provider).catch(e=>e.code==='auth/popup-blocked'?signInWithRedirect(auth,provider):fail(e));
+getRedirectResult(auth).catch(fail);
+onAuthStateChanged(auth,u=>{b.hidden=!!u;a.hidden=!u;if(!u){m.textContent='سجّل الدخول بحسابك';return}
+m.textContent=u.displayName+' — '+u.email;a.href='khaiult://auth#'+new URLSearchParams({s:state,n:u.displayName||'',e:u.email||'',p:u.photoURL||''});a.onclick=()=>setTimeout(()=>signOut(auth),500)});
+</script></body></html>
